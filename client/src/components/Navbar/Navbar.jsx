@@ -15,6 +15,8 @@ function NavbarBrandLogo({ logoUrl, brand, showBrandText }) {
         <img
           src={logoUrl}
           alt={brand}
+          width="160"
+          height="32"
           onError={() => setFailed(true)}
           className="h-8 w-auto max-w-[160px] object-contain"
         />
@@ -200,6 +202,7 @@ const Navbar = () => {
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Toggle navigation menu"
+              aria-expanded={mobileMenuOpen}
               className="flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-[#161b26] px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-white cursor-pointer"
             >
               {mobileMenuOpen ? (

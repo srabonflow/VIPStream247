@@ -14,18 +14,18 @@ import {
 } from "../../utils/matchTime";
 
 const SPORT_BANNERS = {
-  soccer: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1400&q=80",
-  basketball: "https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=1400&q=80",
-  fighting: "https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=1400&q=80",
-  "american-football": "https://images.unsplash.com/photo-1566577739112-5180d4bf9390?auto=format&fit=crop&w=1400&q=80",
-  rugby: "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1400&q=80",
-  hockey: "https://images.unsplash.com/photo-1580748141549-71748dbe0bdc?auto=format&fit=crop&w=1400&q=80",
-  motorsport: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1400&q=80",
-  golf: "https://images.unsplash.com/photo-1535131749006-b7f58c99034b?auto=format&fit=crop&w=1400&q=80",
-  tennis: "https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=1400&q=80",
-  darts: "https://images.unsplash.com/photo-1628891890467-b79f2c8ba9dc?auto=format&fit=crop&w=1400&q=80",
-  cycling: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=1400&q=80",
-  baseball: "https://images.unsplash.com/photo-1508344928928-7165b67de128?auto=format&fit=crop&w=1400&q=80",
+  soccer: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=960&q=70",
+  basketball: "https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=960&q=70",
+  fighting: "https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=960&q=70",
+  "american-football": "https://images.unsplash.com/photo-1566577739112-5180d4bf9390?auto=format&fit=crop&w=960&q=70",
+  rugby: "https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=960&q=70",
+  hockey: "https://images.unsplash.com/photo-1580748141549-71748dbe0bdc?auto=format&fit=crop&w=960&q=70",
+  motorsport: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=960&q=70",
+  golf: "https://images.unsplash.com/photo-1535131749006-b7f58c99034b?auto=format&fit=crop&w=960&q=70",
+  tennis: "https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=960&q=70",
+  darts: "https://images.unsplash.com/photo-1628891890467-b79f2c8ba9dc?auto=format&fit=crop&w=960&q=70",
+  cycling: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=960&q=70",
+  baseball: "https://images.unsplash.com/photo-1508344928928-7165b67de128?auto=format&fit=crop&w=960&q=70",
 };
 
 function buildDateTabs() {
@@ -192,6 +192,8 @@ const CategoryPage = () => {
                 key={heroBanner}
                 src={heroBanner}
                 alt={heroTitle}
+                fetchPriority="high"
+                decoding="async"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
                 }}
@@ -204,6 +206,8 @@ const CategoryPage = () => {
                     key={heroBadge}
                     src={heroBadge}
                     alt=""
+                    width="32"
+                    height="32"
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
                     }}
@@ -214,6 +218,8 @@ const CategoryPage = () => {
                     key={activeSport.imageUrl}
                     src={activeSport.imageUrl}
                     alt={activeSport.name}
+                    width="32"
+                    height="32"
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
                     }}

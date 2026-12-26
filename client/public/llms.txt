@@ -1,0 +1,23 @@
+# ViaPlayCast
+
+> Live sports streaming schedule, multi-server match feeds, and 24/7 live TV channels directly in your browser.
+
+ViaPlayCast provides real-time sports event schedules across football, basketball, fighting (UFC/boxing), American football, rugby, hockey, motorsport, golf, tennis, and more, along with 24/7 live TV channels and flexible subscription passes.
+
+## Public Pages
+- [Home / All Sports Schedule](https://viaplaycast.com/): Browse live and upcoming matches across all sports.
+- [Live TV Channels](https://viaplaycast.com/channels): Watch 24/7 sports and entertainment channels with multi-server switching.
+- [Plans & Pricing](https://viaplaycast.com/price): View available subscription passes, device limits, and one-time payment options.
+- [Why Us](https://viaplaycast.com/why-us): Overview of multi-server streaming, adaptive quality (240p to 1080p), and zero blackouts.
+- [FAQ](https://viaplaycast.com/faq): Answers to common questions about access, devices, and billing.
+- [About Us](https://viaplaycast.com/about-us): Platform mission and service overview.
+- [Contact Us](https://viaplaycast.com/contact): Send a support inquiry or question to the ViaPlayCast team.
+- [Privacy Policy](https://viaplaycast.com/privacy-policy): Data handling and privacy information.
+- [Refund Policy](https://viaplaycast.com/refund-policy): Subscription refund terms.
+
+## Sports Categories
+- [Football / Soccer](https://viaplaycast.com/cate/soccer): Premier League, La Liga, Champions League, and global football.
+- [Fighting / UFC & Boxing](https://viaplaycast.com/cate/fighting): Live PPV fight cards and combat sports.
+- [Basketball / NBA](https://viaplaycast.com/cate/basketball): NBA and international basketball games.
+- [American Football / NFL](https://viaplaycast.com/cate/american-football): NFL and college football matchups.
+- [Motorsport / F1](https://viaplaycast.com/cate/motorsport): Formula 1, MotoGP, and racing events.

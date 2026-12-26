@@ -631,9 +631,104 @@ async function sendPasswordResetEmail(user, resetUrl) {
   return transactionalApi.sendTransacEmail(sendSmtpEmail);
 }
 
+/**
+ * Send a reply email from Admin to a user's contact form submission via Brevo.
+ */
+async function sendContactReplyEmail({
+  toEmail,
+  toName,
+  subject,
+  replyMessage,
+  originalSubject,
+  originalMessage,
+}) {
+  if (!toEmail) {
+    throw new Error("Recipient email is required.");
+  }
+
+  const { siteUrl, brandName, logoUrl, senderEmail, senderName, smtp } =
+    await getBrandConfig();
+  const transactionalApi = await getTransactionalApi(smtp);
+  if (!transactionalApi) {
+    throw new Error("BREVO_API_KEY is not configured in Site Settings or .env.");
+  }
+
+  const sendSmtpEmail = new SibApiV3Sdk.SendSmtpEmail();
+  const year = new Date().getFullYear();
+  const safeName = escapeHtml(toName || "there");
+  const safeReplyHtml = escapeHtml(replyMessage || "").replace(/\r?\n/g, "<br/>");
+  const safeOriginalHtml = escapeHtml(originalMessage || "").replace(/\r?\n/g, "<br/>");
+
+  sendSmtpEmail.subject = String(subject || `Re: ${originalSubject || "Your message"}`).trim();
+  sendSmtpEmail.sender = { name: senderName, email: senderEmail };
+  sendSmtpEmail.replyTo = { name: senderName, email: senderEmail };
+  sendSmtpEmail.to = [{ email: String(toEmail).trim(), name: toName || undefined }];
+
+  sendSmtpEmail.htmlContent = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(sendSmtpEmail.subject)}</title>
+</head>
+<body style="margin:0; padding:0; background-color:#0b0f17; font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; color:#e0e0e0;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0b0f17; padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px; width:100%; background-color:#131823; border-radius:16px; border:1px solid rgba(255,255,255,0.08); overflow:hidden;">
+          <tr>
+            <td style="padding:28px 36px 18px 36px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.06);">
+              <img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(brandName)}" style="max-height:38px; width:auto; display:inline-block;" />
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 36px;">
+              <p style="margin:0 0 14px 0; font-size:15px; color:#ffffff;">
+                Hi <strong>${safeName}</strong>,
+              </p>
+              <div style="font-size:14px; line-height:1.65; color:#d1d5db; margin-bottom:24px;">
+                ${safeReplyHtml}
+              </div>
+              ${
+                originalMessage
+                  ? `<div style="margin-top:20px; padding:14px 16px; border-left:3px solid #f59e0b; background-color:rgba(255,255,255,0.03); border-radius:6px;">
+                      <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:#9ca3af; margin-bottom:6px;">
+                        Your original message${originalSubject ? ` (${escapeHtml(originalSubject)})` : ""}
+                      </div>
+                      <div style="font-size:13px; line-height:1.5; color:#9ca3af;">
+                        ${safeOriginalHtml}
+                      </div>
+                    </div>`
+                  : ""
+              }
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 36px 26px 36px; text-align:center; border-top:1px solid rgba(255,255,255,0.06);">
+              <p style="margin:0 0 6px 0; font-size:12px; color:#9ca3af;">
+                Sent by ${escapeHtml(brandName)} Support
+              </p>
+              <p style="margin:0; font-size:11px; color:#6b7280;">
+                &copy; ${year} <a href="${escapeHtml(siteUrl)}" style="color:#f59e0b; text-decoration:none;">${escapeHtml(brandName)}</a>. All rights reserved.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+`;
+
+  return transactionalApi.sendTransacEmail(sendSmtpEmail);
+}
+
 module.exports = {
   getBrandConfig,
   sendSubscriptionEmail,
   sendExpiryReminderEmail,
   sendPasswordResetEmail,
+  sendContactReplyEmail,
 };

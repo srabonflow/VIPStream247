@@ -183,6 +183,8 @@ function normalizeEvent(raw, sportSlug, leagueMeta) {
     strAwayTeam: away,
     strHomeTeamBadge: raw.strHomeTeamBadge || "",
     strAwayTeamBadge: raw.strAwayTeamBadge || "",
+    backgroundUrl:
+      raw.strBanner || raw.strFanart || raw.strThumb || raw.strPoster || "",
     dateEvent,
     strTime,
     strTimestamp,

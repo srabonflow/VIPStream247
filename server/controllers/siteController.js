@@ -207,10 +207,71 @@ async function getPublicChannelDetail(req, res) {
   });
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function submitContact(req, res) {
+  cache.setPrivateNoStore(res);
+  const { name, email, subject, message } = req.body || {};
+
+  const cleanName = String(name || "").trim();
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanSubject = String(subject || "").trim() || "General Inquiry";
+  const cleanMessage = String(message || "").trim();
+
+  if (cleanName.length < 2 || cleanName.length > 120) {
+    return res.status(400).json({ error: "Please enter your name (2–120 characters)." });
+  }
+  if (!cleanEmail || !EMAIL_RE.test(cleanEmail) || cleanEmail.length > 160) {
+    return res.status(400).json({ error: "Please enter a valid email address." });
+  }
+  if (cleanSubject.length > 200) {
+    return res.status(400).json({ error: "Subject must be 200 characters or less." });
+  }
+  if (cleanMessage.length < 5 || cleanMessage.length > 5000) {
+    return res.status(400).json({ error: "Message must be between 5 and 5000 characters." });
+  }
+
+  const now = new Date();
+  const doc = {
+    name: cleanName,
+    email: cleanEmail,
+    subject: cleanSubject,
+    message: cleanMessage,
+    status: "new",
+    replies: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  const db = getDb();
+  const result = await db.collection("contacts").insertOne(doc);
+
+  // Best-effort admin notification
+  try {
+    await db.collection("notifications").insertOne({
+      type: "contact",
+      title: "New Contact Message",
+      message: `${cleanName} (${cleanEmail}): ${cleanSubject}`,
+      meta: { contactId: String(result.insertedId), email: cleanEmail },
+      read: false,
+      createdAt: now,
+    });
+  } catch {
+    // Non-critical
+  }
+
+  return res.status(201).json({
+    success: true,
+    id: result.insertedId,
+    message: "Your message has been sent. We will get back to you soon.",
+  });
+}
+
 module.exports = {
   health,
   siteSettings,
   presencePing,
   listPublicChannels,
   getPublicChannelDetail,
+  submitContact,
 };

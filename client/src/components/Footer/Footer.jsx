@@ -9,6 +9,7 @@ const FOOTER_LINKS = [
   { label: "Why Us?", to: "/why-us" },
   { label: "About Us", to: "/about-us" },
   { label: "FAQ", to: "/faq" },
+  { label: "Contact Us", to: "/contact" },
   { label: "Privacy Policy", to: "/privacy-policy" },
   { label: "Refund Policy", to: "/refund-policy" },
 ];
@@ -73,6 +74,14 @@ const Footer = () => {
                 {item.label}
               </Link>
             ))}
+            <a
+              href="https://streamshubtv.com/join"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[var(--accent)] transition-colors"
+            >
+              Affiliate
+            </a>
           </nav>
         </div>
       </Container>

@@ -249,8 +249,16 @@ const PricingPlan = ({
             return (
               <div
                 key={plan.id || plan._id}
+                role="button"
+                tabIndex={0}
                 onClick={(e) => handlePlanClick(e, plan)}
-                className="group relative px-3 py-2 sm:px-3.5 sm:py-2.5 border border-[var(--accent)]/25 rounded-xl flex items-center justify-between transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)]/5 hover:shadow-sm cursor-pointer select-none"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handlePlanClick(e, plan);
+                  }
+                }}
+                className="group relative px-3 py-2 sm:px-3.5 sm:py-2.5 border border-[var(--accent)]/25 rounded-xl flex items-center justify-between transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--accent)]/5 hover:shadow-sm cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
               >
                 {badgeText && (
                   <div className="absolute -top-2 right-2.5 z-10">

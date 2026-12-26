@@ -130,6 +130,7 @@ const LeaguesSidebar = ({ sport = "soccer", activeLeagueSlug = null }) => {
         </svg>
         <input
           type="text"
+          aria-label="Search league or country"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Search league or country"

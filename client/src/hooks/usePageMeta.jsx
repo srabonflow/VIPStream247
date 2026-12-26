@@ -28,5 +28,15 @@ export function usePageMeta({ title, description, noIndex = false }) {
       "robots",
       noIndex ? "noindex, nofollow" : "index, follow"
     );
+    if (typeof window !== "undefined") {
+      const canonicalHref = `${window.location.origin}${window.location.pathname}`;
+      let link = document.head.querySelector('link[rel="canonical"]');
+      if (!link) {
+        link = document.createElement("link");
+        link.setAttribute("rel", "canonical");
+        document.head.appendChild(link);
+      }
+      link.setAttribute("href", canonicalHref);
+    }
   }, [title, description, noIndex]);
 }

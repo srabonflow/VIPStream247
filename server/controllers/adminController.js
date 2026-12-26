@@ -2,7 +2,7 @@ const { ObjectId } = require("mongodb");
 const { getDb, hashPassword } = require("../db/mongo");
 const { fetchApiMatches, setSportsApiConfig } = require("../services/sportsdb");
 const { getLivePresence, recordNotification } = require("../services/presenceService");
-const { sendSubscriptionEmail } = require("../utils/sendSubscriptionEmail");
+const { sendSubscriptionEmail, sendContactReplyEmail } = require("../utils/sendSubscriptionEmail");
 const { normalizeOriginList, setDynamicOrigins } = require("../utils/origins");
 const cache = require("../utils/cache");
 const {
@@ -376,42 +376,50 @@ async function importMatches(req, res) {
     const strTime = rawTime.length === 5 ? `${rawTime}:00` : rawTime;
     const strTimestamp = item.strTimestamp || `${dateEvent}T${strTime}Z`;
 
-    const [leagueLogoRes, homeLogoRes, awayLogoRes] = await Promise.all([
+    const [leagueLogoRes, homeLogoRes, awayLogoRes, bgRes] = await Promise.all([
       mirrorImageUrlToCdn(item.strLeagueBadge, db),
       mirrorImageUrlToCdn(item.strHomeTeamBadge, db),
       mirrorImageUrlToCdn(item.strAwayTeamBadge, db),
+      mirrorImageUrlToCdn(item.backgroundUrl, db),
     ]);
 
     if (leagueLogoRes.mirrored) mirroredLogosCount += 1;
     if (homeLogoRes.mirrored) mirroredLogosCount += 1;
     if (awayLogoRes.mirrored) mirroredLogosCount += 1;
+    if (bgRes.mirrored) mirroredLogosCount += 1;
+
+    const setFields = {
+      idEvent,
+      slug,
+      sport: String(item.sport || "soccer").trim(),
+      strSport: String(item.strSport || "Soccer").trim(),
+      idLeague: String(item.idLeague || "").trim(),
+      leagueSlug: String(item.leagueSlug || slugify(item.strLeague || "")).trim(),
+      strLeague: String(item.strLeague || "League").trim(),
+      strLeagueBadge: leagueLogoRes.url,
+      strEvent: title,
+      strHomeTeam: home,
+      strAwayTeam: away,
+      strHomeTeamBadge: homeLogoRes.url,
+      strAwayTeamBadge: awayLogoRes.url,
+      dateEvent,
+      strTime,
+      strTimestamp,
+      strVenue: String(item.strVenue || "").trim(),
+      strStatus: String(item.strStatus || "Not Started").trim(),
+      isPublished: true,
+      updatedAt: now,
+    };
+    if (bgRes.url) {
+      setFields.backgroundUrl = bgRes.url;
+    }
 
     await matchesCol.updateOne(
       { slug },
       {
-        $set: {
-          idEvent,
-          slug,
-          sport: String(item.sport || "soccer").trim(),
-          strSport: String(item.strSport || "Soccer").trim(),
-          idLeague: String(item.idLeague || "").trim(),
-          leagueSlug: String(item.leagueSlug || slugify(item.strLeague || "")).trim(),
-          strLeague: String(item.strLeague || "League").trim(),
-          strLeagueBadge: leagueLogoRes.url,
-          strEvent: title,
-          strHomeTeam: home,
-          strAwayTeam: away,
-          strHomeTeamBadge: homeLogoRes.url,
-          strAwayTeamBadge: awayLogoRes.url,
-          dateEvent,
-          strTime,
-          strTimestamp,
-          strVenue: String(item.strVenue || "").trim(),
-          strStatus: String(item.strStatus || "Not Started").trim(),
-          isPublished: true,
-          updatedAt: now,
-        },
+        $set: setFields,
         $setOnInsert: {
+          ...(bgRes.url ? {} : { backgroundUrl: "" }),
           sources: [],
           embedUrl: "",
           createdAt: now,
@@ -2040,6 +2048,131 @@ async function deleteChannel(req, res) {
   return res.json({ ok: true });
 }
 
+async function listContacts(req, res) {
+  const status = String(req.query.status || "all").trim().toLowerCase();
+  const q = String(req.query.q || "").trim();
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+  const skip = (page - 1) * limit;
+
+  const filter = {};
+  if (["new", "replied", "archived"].includes(status)) {
+    filter.status = status;
+  }
+  if (q) {
+    const rx = new RegExp(escapeRegex(q), "i");
+    filter.$or = [{ name: rx }, { email: rx }, { subject: rx }, { message: rx }];
+  }
+
+  const col = getDb().collection("contacts");
+  const [contacts, total, newCount, repliedCount, archivedCount] = await Promise.all([
+    col.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+    col.countDocuments(filter),
+    col.countDocuments({ status: "new" }),
+    col.countDocuments({ status: "replied" }),
+    col.countDocuments({ status: "archived" }),
+  ]);
+
+  return res.json({
+    contacts,
+    total,
+    page,
+    limit,
+    totalPages: Math.max(1, Math.ceil(total / limit)),
+    counts: {
+      all: newCount + repliedCount + archivedCount,
+      new: newCount,
+      replied: repliedCount,
+      archived: archivedCount,
+    },
+  });
+}
+
+async function replyToContact(req, res) {
+  const objId = toObjectId(req.params.id);
+  if (!objId) return res.status(400).json({ error: "Invalid contact ID" });
+
+  const { subject, message } = req.body || {};
+  const cleanMessage = String(message || "").trim();
+  if (!cleanMessage || cleanMessage.length > 5000) {
+    return res.status(400).json({ error: "Reply message is required (max 5000 characters)." });
+  }
+
+  const col = getDb().collection("contacts");
+  const contact = await col.findOne({ _id: objId });
+  if (!contact) return res.status(404).json({ error: "Contact message not found." });
+
+  const cleanSubject =
+    String(subject || "").trim() || `Re: ${contact.subject || "Your message"}`;
+
+  try {
+    await sendContactReplyEmail({
+      toEmail: contact.email,
+      toName: contact.name,
+      subject: cleanSubject,
+      replyMessage: cleanMessage,
+      originalSubject: contact.subject,
+      originalMessage: contact.message,
+    });
+  } catch (err) {
+    const errMsg =
+      err?.response?.body?.message ||
+      err?.response?.text ||
+      err?.message ||
+      "Failed to send email via SMTP/Brevo.";
+    return res.status(502).json({ error: errMsg });
+  }
+
+  const now = new Date();
+  const replyEntry = {
+    id: new ObjectId().toString(),
+    subject: cleanSubject,
+    message: cleanMessage,
+    sentBy: req.user?.email || "Admin",
+    sentAt: now,
+  };
+
+  const updated = await col.findOneAndUpdate(
+    { _id: objId },
+    {
+      $push: { replies: replyEntry },
+      $set: { status: "replied", updatedAt: now },
+    },
+    { returnDocument: "after" }
+  );
+
+  return res.json({ success: true, contact: updated });
+}
+
+async function updateContactStatus(req, res) {
+  const objId = toObjectId(req.params.id);
+  if (!objId) return res.status(400).json({ error: "Invalid contact ID" });
+
+  const status = String(req.body?.status || "").trim().toLowerCase();
+  if (!["new", "replied", "archived"].includes(status)) {
+    return res.status(400).json({ error: "Status must be 'new', 'replied', or 'archived'." });
+  }
+
+  const updated = await getDb()
+    .collection("contacts")
+    .findOneAndUpdate(
+      { _id: objId },
+      { $set: { status, updatedAt: new Date() } },
+      { returnDocument: "after" }
+    );
+  if (!updated) return res.status(404).json({ error: "Contact message not found." });
+  return res.json({ contact: updated });
+}
+
+async function deleteContact(req, res) {
+  const objId = toObjectId(req.params.id);
+  if (!objId) return res.status(400).json({ error: "Invalid contact ID" });
+
+  const result = await getDb().collection("contacts").deleteOne({ _id: objId });
+  if (result.deletedCount === 0) return res.status(404).json({ error: "Contact message not found." });
+  return res.json({ ok: true });
+}
+
 module.exports = {
   listSportsForAdmin,
   createSport,
@@ -2075,4 +2208,8 @@ module.exports = {
   createChannel,
   updateChannel,
   deleteChannel,
+  listContacts,
+  replyToContact,
+  updateContactStatus,
+  deleteContact,
 };

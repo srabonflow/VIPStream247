@@ -55,4 +55,9 @@ router.get("/notifications", adminController.listNotifications);
 router.patch("/notifications/read-all", adminController.markAllNotificationsRead);
 router.delete("/notifications", adminController.clearNotifications);
 
+router.get("/contacts", adminController.listContacts);
+router.post("/contacts/:id/reply", adminController.replyToContact);
+router.patch("/contacts/:id", adminController.updateContactStatus);
+router.delete("/contacts/:id", adminController.deleteContact);
+
 module.exports = router;

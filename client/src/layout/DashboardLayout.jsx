@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { to: "/dashboard/streams", label: "Stream Embeds", icon: "📺" },
   { to: "/dashboard/pricing", label: "Pricing Plans", icon: "💳" },
   { to: "/dashboard/users", label: "Manage Users", icon: "👥" },
+  { to: "/dashboard/contacts", label: "Contact Messages", icon: "✉️" },
   { to: "/dashboard/settings", label: "Site Settings", icon: "⚙️" },
 ];
 
@@ -24,6 +25,7 @@ const TYPE_META = {
   register: { label: "Signup", cls: "bg-blue-500/15 text-blue-400" },
   plan_click: { label: "Plan Click", cls: "bg-amber-500/15 text-amber-400" },
   subscribed: { label: "Subscribed", cls: "bg-[var(--accent)]/20 text-[var(--accent)]" },
+  contact: { label: "Contact", cls: "bg-emerald-500/15 text-emerald-400" },
   missing_server: {
     label: "Warning",
     cls: "bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-amber-500/40",

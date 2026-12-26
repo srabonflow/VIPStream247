@@ -41,6 +41,9 @@ const SearchModal = () => {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search matches and leagues"
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 backdrop-blur-sm pt-20 px-4"
       onClick={() => setSearchOpen(false)}
     >
@@ -49,12 +52,13 @@ const SearchModal = () => {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-slate-200 dark:border-white/10 px-4 py-3">
-          <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg aria-hidden="true" className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
           </svg>
           <input
             type="text"
             autoFocus
+            aria-label="Search teams, leagues, or matches"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search teams, leagues, or matches..."
@@ -62,6 +66,7 @@ const SearchModal = () => {
           />
           <button
             type="button"
+            aria-label="Close search"
             onClick={() => setSearchOpen(false)}
             className="rounded-md px-2 py-0.5 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
           >

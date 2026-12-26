@@ -9,6 +9,7 @@ import {
   captureTrackingParams,
   mergePersistedTrackingParams,
 } from "../utils/checkoutUrl";
+import { registerWebMcpTools } from "../utils/webMcp";
 
 function AppShellSkeleton() {
   return (
@@ -56,6 +57,10 @@ const MainLayout = () => {
 
   const { settings: siteSettings, hasLoadedSettings, isLoading } = useSiteSettings();
   const affiliateConfig = siteSettings?.affiliateConfig;
+
+  useEffect(() => {
+    registerWebMcpTools(navigate);
+  }, [navigate]);
 
   useEffect(() => {
     let decodedPath = location.pathname;

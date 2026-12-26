@@ -72,7 +72,7 @@ function PlanPerks() {
   );
 }
 
-function MatchBackdrop({ event, hasAwayTeam }) {
+function MatchBackdrop({ event }) {
   const [bgFailed, setBgFailed] = useState(false);
 
   if (event?.backgroundUrl && !bgFailed) {
@@ -86,28 +86,7 @@ function MatchBackdrop({ event, hasAwayTeam }) {
     );
   }
 
-  return (
-    <div className="absolute inset-0 grid grid-cols-2 overflow-hidden pointer-events-none">
-      <div className="relative flex items-center justify-center overflow-hidden bg-red-950/30">
-        {event?.strHomeTeamBadge && (
-          <img
-            src={event.strHomeTeamBadge}
-            alt=""
-            className="h-72 w-72 object-contain opacity-35 blur-2xl scale-125"
-          />
-        )}
-      </div>
-      <div className="relative flex items-center justify-center overflow-hidden bg-[var(--accent)]/30">
-        {(hasAwayTeam ? event?.strAwayTeamBadge : event?.strLeagueBadge) && (
-          <img
-            src={hasAwayTeam ? event.strAwayTeamBadge : event.strLeagueBadge}
-            alt=""
-            className="h-72 w-72 object-contain opacity-35 blur-2xl scale-125"
-          />
-        )}
-      </div>
-    </div>
-  );
+  return null;
 }
 
 const MatchPage = () => {
@@ -345,11 +324,10 @@ const MatchPage = () => {
                     </>
                   ) : (
                     <div className="relative flex h-full w-full flex-col items-center justify-center p-6 text-center text-white select-none">
-                      {/* Custom Background Image or Split Blurred Team Badge Backdrop */}
+                      {/* Custom Background Image */}
                       <MatchBackdrop
                         key={event.backgroundUrl || event.slug || "backdrop"}
                         event={event}
-                        hasAwayTeam={hasAwayTeam}
                       />
                       <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/75 to-black/85 pointer-events-none" />
 
